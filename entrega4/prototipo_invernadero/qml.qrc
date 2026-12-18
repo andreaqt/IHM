@@ -1,0 +1,36 @@
+<RCC>
+    <qresource prefix="/">
+        <file>main.qml</file>
+        <file>qtquickcontrols2.conf</file>
+        <file>componentes/BandaAlarma.qml</file>
+        <file>componentes/Boton.qml</file>
+        <file>componentes/BotonCabecera.qml</file>
+        <file>componentes/CampoNumero.qml</file>
+        <file>componentes/DetalleEvento.qml</file>
+        <file>componentes/DialogoConfirmar.qml</file>
+        <file>componentes/EtiquetaEstado.qml</file>
+        <file>componentes/GraficaTendencia.qml</file>
+        <file>componentes/IconoEstado.qml</file>
+        <file>componentes/MagoDeOz.qml</file>
+        <file>componentes/Panel.qml</file>
+        <file>componentes/TarjetaInvernadero.qml</file>
+        <file>componentes/Valor.qml</file>
+        <file>datos/Datos.qml</file>
+        <file>datos/Nav.qml</file>
+        <file>datos/qmldir</file>
+        <file>estilo/Estilo.qml</file>
+        <file>estilo/qmldir</file>
+        <file>pantallas/Alarmas.qml</file>
+        <file>pantallas/ConfigAvisos.qml</file>
+        <file>pantallas/ControlManual.qml</file>
+        <file>pantallas/CopiarConfig.qml</file>
+        <file>pantallas/Equipos.qml</file>
+        <file>pantallas/Historico.qml</file>
+        <file>pantallas/Identificarse.qml</file>
+        <file>pantallas/Principal.qml</file>
+        <file>pantallas/Programacion.qml</file>
+        <file>pantallas/RiegosHoy.qml</file>
+        <file>pantallas/Tendencias.qml</file>
+        <file>pantallas/VistaInvernadero.qml</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo baja fidelidad · invernaderos</title>
+<meta name="claude:search" content="Prototipo de baja fidelidad navegable, en escala de grises, de la pantalla táctil de supervisión de tres invernaderos. Se pulsa por las pantallas de inicio, invernadero, ventanas, calefacción, alarmas y riegos para hacer pruebas de usabilidad con usuarios. Incluye un panel oculto del evaluador para cambiar de escenario y registrar tareas. Es un wireframe clicable parecido a un prototipo de Figma.">
+<style>
+:root{--p:#fff;--l:#000;--g:#e6e6e6;--g2:#bdbdbd;--t:#555}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#9a9a9a;font:16px/1.3 "Comic Neue","Segoe Print","Patrick Hand",system-ui,sans-serif;color:#000;display:grid;place-items:center;min-height:100vh;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap">
+</head>
+<body>
+<style>
+#marco{width:1024px;height:600px;background:var(--p);border:3px solid #000;position:relative;transform-origin:center;overflow:hidden}
+#cab{height:60px;border-bottom:3px solid #000;display:flex;align-items:center;gap:6px;padding:0 6px}
+#cab h1{flex:1;font-size:22px;margin:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banda{display:none;height:56px;border-bottom:3px solid #000;background:repeating-linear-gradient(45deg,#fff 0 8px,#e3e3e3 8px 16px);align-items:center;gap:10px;padding:0 8px}
+#banda.si{display:flex}
+#cont{position:absolute;left:0;right:0;bottom:0;padding:10px}
+button{font:inherit;font-weight:700;background:#fff;color:#000;border:2px solid #000;border-radius:8px;min-height:60px;padding:4px 12px;cursor:pointer}
+button:active{background:var(--g2)}
+button.m{background:var(--g);border-width:3px}
+button.fuerte{border-width:4px;background:var(--g)}
+button:disabled{border-style:dashed;color:#777;cursor:not-allowed;background:#fff}
+button small{display:block;font-weight:400;font-size:13px}
+#cab button{min-height:48px;font-size:15px}
+.fila{display:flex;gap:10px}.fila>*{flex:1}
+.caja{border:2px solid #000;border-radius:8px;padding:8px 10px}
+.gruesa{border-width:4px}
+.ico{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid #000;font-weight:700;flex:none}
+.tri{clip-path:polygon(50% 0,100% 100%,0 100%);background:#000;color:#fff;border:0;padding-top:6px;font-size:14px}
+.rom{transform:rotate(45deg);width:20px;height:20px;margin:0 3px}.rom b{transform:rotate(-45deg);font-size:13px}
+.cir{border-radius:50%}
+.v{font-size:28px;font-weight:700}
+.p{font-size:13px;color:var(--t)}
+.dash{border-style:dashed}
+h2{font-size:20px;margin:0 0 4px}
+#capa{position:absolute;inset:0;background:#0008;display:none;place-items:center}
+#capa.si{display:grid}
+#dlg{background:#fff;border:4px solid #000;border-radius:10px;width:700px;padding:20px}
+#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#fff;border:3px solid #000;border-radius:8px;padding:10px 16px;display:none;max-width:90%}
+#movil{position:absolute;right:10px;top:130px;width:300px;background:#333;color:#fff;border-radius:14px;padding:12px;display:none;font-size:14px}
+</style>
+<div id="marco">
+  <div id="cab"></div>
+  <div id="banda"></div>
+  <div id="cont"></div>
+  <div id="capa"><div id="dlg"></div></div>
+  <div id="toast"></div>
+  <div id="movil"></div>
+</div>
+
+<style>
+#eval{position:fixed;top:0;right:0;width:330px;height:100vh;background:#222;color:#eee;font:14px/1.35 system-ui,sans-serif;padding:12px;overflow:auto;transform:translateX(100%);transition:transform .15s;z-index:9}
+#eval.si{transform:none}
+#eval h3{color:#f2c94c;font-size:13px;margin:12px 0 6px}
+#eval button{min-height:34px;font:13px system-ui;background:#3a3f45;color:#fff;border:1px solid #666;border-radius:5px;padding:4px 8px;margin:2px}
+#eval button.m{background:#f2c94c;color:#000}
+#eval pre{background:#111;font-size:11px;max-height:180px;overflow:auto;padding:6px;white-space:pre-wrap}
+#abrirEval{position:fixed;bottom:6px;right:6px;width:22px;height:22px;opacity:.15;background:#000;border:0;border-radius:4px;min-height:0;padding:0;z-index:8}
+#ver{position:fixed;bottom:6px;left:8px;font:12px system-ui;color:#333}
+</style>
+<button id="abrirEval" title="Panel del evaluador (tecla E)" aria-label="Panel del evaluador"></button>
+<div id="ver">Prototipo de baja fidelidad · v1 · datos de ejemplo</div>
+<aside id="eval">
+  <b>Panel del evaluador</b> <span style="opacity:.7">(tecla E)</span>
+  <p style="opacity:.75;margin:4px 0">No lo ve el participante. Registra cada toque con su hora.</p>
+  <h3>ESCENARIO</h3><div id="eEsc"></div>
+  <h3>SIMULAR</h3><div id="eSim"></div>
+  <h3>TAREAS</h3><div id="eTar"></div>
+  <h3>REGISTRO</h3>
+  <input id="partic" placeholder="Participante (P1, P2…)" style="width:100%;padding:6px;font-size:14px;margin-bottom:6px">
+  <button id="copiar">Copiar registro</button><button id="borrar">Vaciar</button>
+  <pre id="log"></pre>
+</aside>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let S, pila=[], log=[], tCerr=null;
+
+const ESC={
+  normal:{hora:'07:30',t:[21.4,20.8,19.9],motivo:2},
+  helada:{hora:'03:32',t:[9.6,9.1,5.4]},
+  calor:{hora:'13:00',t:[31.0,27.2,26.8]},
+  bomba:{hora:'09:01',t:[22.0,21.5,21.2]}
+};
+function nuevo(e){
+  S={esc:e,hora:ESC[e].hora,t:ESC[e].t.slice(),ack:false,resuelta:false,
+     eq:{v1A:{e:e==='calor'?'Abierta 40 %':'Cerrada',m:'auto'},v1B:{e:e==='calor'?'Abierta 40 %':'Cerrada',m:'auto'},
+         v3A:{e:'Cerrada',m:'auto'},v3B:{e:e==='helada'?'Abierta 100 %':'Cerrada',m:'auto'},
+         c1:{e:'Apagada',m:'auto'},c3:{e:'Apagada',m:'auto'},c2:{e:'Apagada',m:'auto'}},
+     tend:'bajando 1,7 °C/h · llegará a 2 °C hacia las 05:10',
+     bomba:e==='bomba'?'averiada':'ok',riego:e==='bomba'?'no':'prev',regado:false};
+  pila=['inicio'];
+}
+const fallo=()=>S.esc==='helada'&&!S.resuelta;
+const averia=()=>S.esc==='bomba'&&S.bomba==='averiada';
+function reg(tipo,det){const d=new Date();log.push(`${d.toTimeString().slice(0,8)};${$('partic').value||'-'};${tipo};${det}`);$('log').textContent=log.slice(-60).join('\n')}
+
+const ico=n=>n==='a'?'<span class="ico tri">!</span>':n==='v'?'<span class="ico rom"><b>!</b></span>':n==='i'?'<span class="ico cir">i</span>':n==='s'?'<span class="ico dash">?</span>':'<span class="ico cir">✓</span>';
+function estInv(n){
+  if(n===3&&fallo())return['a','ALARMA','Helada prevista'];
+  if(n===2&&averia())return['a','ALARMA','Bomba 2 averiada'];
+  if(n===2&&S.esc==='normal')return['v','Aviso','Humedad del suelo baja en sector B'];
+  const man=Object.entries(S.eq).filter(([k,v])=>k.slice(1,2)==n&&v.m==='manual');
+  if(man.length)return['i','Info','En manual: '+man.map(([k])=>nom(k)).join(', ')];
+  return['n','Normal','Todo en automático'];
+}
+const nom=k=>k[0]==='v'?'Ventana '+k.slice(1):'Calefacción '+k.slice(1);
+const nAl=()=>(fallo()||averia()?1:0)+(S.esc==='normal'?1:0)+(averia()?1:0)
+  +(S.esc==='helada'&&S.resuelta&&Object.values(S.eq).some(q=>q.m==='manual')?1:0)
+  +(S.esc==='bomba'&&S.bomba==='ok'&&!S.regado?1:0);
+
+// ── pantallas ───────────────────────────────────────────
+const P={
+inicio(){return{t:'Inicio · 1 dic',h:`
+ <div class="caja" style="display:flex;justify-content:space-between;margin-bottom:10px">
+  <span>${{normal:'Desde ayer 20:00: 1 aviso (humedad baja en 2B). Ninguna alarma.',helada:'Desde las 23:00: 1 alarma de helada en el Invernadero 3 (03:10).',calor:'Desde ayer 20:00: sin alarmas.',bomba:'Hoy 09:00: bomba 2 averiada. Sensor 2B sin datos.'}[S.esc]}</span>
+  <b>${nAl()} activas</b></div>
+ <div class="fila" style="height:${banda()?300:356}px">${[1,2,3].map(n=>{const e=estInv(n);return`
+  <button data-ir="vista:${n}" class="${e[0]==='a'?'gruesa':''}" style="text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;${e[0]==='a'?'border-width:5px':''}">
+   <span style="font-size:22px">Invernadero ${n}</span><span class="p">${n===2?'Pimiento':'Tomate'}</span>
+   <span style="display:flex;gap:8px;align-items:center;font-size:20px">${ico(e[0])} ${e[1]}</span>
+   <span style="font-weight:${e[0]==='n'?400:700}">${e[2]}</span>
+   <span style="margin-top:auto" class="v">${S.t[n-1].toFixed(1).replace('.',',')} °C</span>
+   <small>Pulsa para ver ›</small></button>`}).join('')}</div>
+ <div class="fila" style="margin-top:10px"><button data-ir="alarmas">Alarmas y avisos (${nAl()})</button><button data-acc="noimpl">Identificarse</button></div>`}},
+
+vista(n){const e=estInv(n);return{t:'Invernadero '+n,h:`
+ <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${ico(e[0])}<b>${e[1]}</b> · ${e[2]}</div>
+ <div class="fila" style="margin-bottom:8px">${[['T interior',S.t[n-1].toFixed(1).replace('.',',')+' °C'],['Humedad',S.esc==='calor'?'55 %':'75 %'],['T exterior',{normal:'12,5',helada:'0,8',calor:'27,5',bomba:'14,0'}[S.esc]+' °C'],['Radiación',S.esc==='helada'?'0 W/m²':'310 W/m²']].map(([a,b],i)=>`<div class="caja ${i===0&&n===3&&fallo()?'gruesa':''}"><div class="p">${a}</div><div class="v">${b}</div><div class="p">Lectura ${S.hora}</div></div>`).join('')}</div>
+ <div class="fila" style="margin-bottom:8px">${['A','B','C'].map(s=>{const sd=n===2&&s==='B'&&averia(),baja=n===2&&s==='B'&&S.esc==='normal';return`<div class="caja ${sd?'dash':''} ${baja?'gruesa':''}"><div class="p">Humedad suelo · sector ${s}</div><div class="v" style="font-size:${sd?20:28}px">${sd?ico('s')+' Sin datos':(baja?'18 % · baja':'34 %')}</div><div class="p">${sd?'Último dato válido 08:41':'Lectura '+S.hora}</div></div>`}).join('')}</div>
+ <div class="fila" style="height:${banda()?96:130}px">
+  <button data-ir="ventanas:${n}">Ventanas<small>${resV(n)}</small></button>
+  <button data-ir="calef:${n}">Calefacción<small>${(S.eq['c'+n]||{e:'Apagada'}).e} · ${(S.eq['c'+n]||{m:'auto'}).m==='auto'?'Automático':'Manual'}</small></button>
+  <button data-acc="noimpl">Mallas<small>Replegada · Automático</small></button>
+  <button data-ir="riegos:${n}" class="${n===2&&averia()?'gruesa':''}">Riego<small>${n===2&&averia()?'Bomba averiada':'Sin regar · Automático'}</small></button>
+ </div>`}},
+
+ventanas(n){const ks=['v'+n+'A','v'+n+'B'];ks.forEach(k=>S.eq[k]??={e:'Cerrada',m:'auto'});return{t:'Ventanas · Invernadero '+n,h:`
+ <div class="fila" style="height:${banda()?330:390}px">${ks.map(k=>{const q=S.eq[k],tr=q.e.endsWith('…');return`
+  <div class="caja ${q.m==='manual'?'gruesa':''}" style="display:flex;flex-direction:column;gap:6px">
+   <div style="display:flex;justify-content:space-between"><b style="font-size:20px">${nom(k)}</b><span class="caja" style="padding:2px 8px;font-size:13px">${q.m==='manual'?'MANUAL':'AUTOMÁTICO'}</span></div>
+   <div class="v" style="font-style:${tr?'italic':'normal'}">${q.e}</div>
+   <div class="p">${tr?'Orden enviada. Esperando confirmación…':q.m==='manual'?'En manual: la regla automática no se aplica.':'Regla: se abren a partir de 28 °C'}</div>
+   <div class="fila" style="margin-top:auto"><button data-orden="${k}:abrir" ${tr?'disabled':''}>▲ Abrir del todo</button><button data-orden="${k}:cerrar" ${tr?'disabled':''}>▼ Cerrar</button></div>
+   ${q.m==='manual'?`<button class="m" data-auto="${k}" ${tr?'disabled':''}>Volver a automático</button>`:''}
+  </div>`}).join('')}</div>`}},
+
+calef(n){const k='c'+n;S.eq[k]??={e:'Apagada',m:'auto'};const q=S.eq[k],tr=q.e.endsWith('…');return{t:'Calefacción · Invernadero '+n,h:`
+ <div class="caja ${q.m==='manual'?'gruesa':''}" style="height:${banda()?330:390}px;display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;justify-content:space-between"><b style="font-size:20px">Calefacción ${n}</b><span class="caja" style="padding:2px 8px;font-size:13px">${q.m==='manual'?'MANUAL':'AUTOMÁTICO'}</span></div>
+  <div class="v" style="font-style:${tr?'italic':'normal'}">${q.e}</div>
+  <div class="p">${tr?'Orden enviada. Esperando confirmación…':'Regla: se enciende por debajo de 8 °C'}</div>
+  <div class="fila" style="margin-top:auto;gap:40px"><button data-orden="${k}:encender" ${tr||q.e==='En marcha'?'disabled':''}>Encender</button><button data-orden="${k}:apagar" ${tr||q.e==='Apagada'?'disabled':''}>Apagar</button></div>
+  ${q.m==='manual'?`<button class="m" data-auto="${k}">Volver a automático</button>`:''}
+ </div>`}},
+
+alarmas(){const L=[];
+ if(fallo())L.push(['a','HELADA PREVISTA · Invernadero 3',`Desde 03:10 · ${S.ack?'Reconocida por ti a las '+S.ack:'SIN RECONOCER · suena'}`,'Temperatura interior '+S.t[2].toFixed(1).replace('.',',')+' °C, '+S.tend+'.','Qué hacer: cerrar las ventanas y encender la calefacción.',3]);
+ if(averia())L.push(['a','BOMBA 2 AVERIADA · Invernadero 2',`Desde 09:00 · ${S.ack?'Reconocida':'SIN RECONOCER · suena'}`,'El riego de las 09:00 del sector B no se ha hecho.','Qué hacer: avisar al instalador. Cuando se repare, riega desde «Riegos de hoy».',2]);
+ if(averia())L.push(['v','SENSOR SIN DATOS · Inv. 2, sector B','Desde 09:00','La humedad del suelo no llega desde las 08:41.','Qué hacer: revisar el sector a simple vista.',2]);
+ if(S.esc==='normal')L.push(['v','HUMEDAD DEL SUELO BAJA · Inv. 2, sector B','Desde 05:40','Está al 18 %. Riego automático previsto a las 09:00.','Qué hacer: nada, salvo que quieras regar antes.',2]);
+ if(S.esc==='helada'&&S.resuelta&&Object.values(S.eq).some(q=>q.m==='manual'))L.push(['i','EQUIPOS EN MANUAL · Invernadero 3','Helada resuelta','Siguen en manual: '+Object.entries(S.eq).filter(([,q])=>q.m==='manual').map(([k])=>nom(k)).join(', ')+'.','Qué hacer: devuélvelos a automático.',3,'auto']);
+ if(S.esc==='bomba'&&S.bomba==='ok'&&!S.regado)L.push(['i','RIEGO NO EJECUTADO · Inv. 2, sector B','09:00','La bomba ya funciona.','Qué hacer: riega desde «Riegos de hoy» si hace falta.',2,'riego']);
+ return{t:'Alarmas y avisos ('+L.length+')',h:L.length?L.map((a,i)=>`
+ <div class="caja ${a[0]==='a'?'gruesa':''}" style="margin-bottom:8px">
+  <div style="display:flex;gap:8px;align-items:center">${ico(a[0])}<b style="font-size:19px">${a[1]}</b></div>
+  <div><b>${a[2]}</b></div><div>${a[3]}</div><div><b>${a[4]}</b></div>
+  <div class="fila" style="margin-top:6px">
+   ${a[0]!=='i'&&!S.ack?`<button class="fuerte" data-acc="ack">Reconozco</button>`:''}
+   <button data-ir="vista:${a[5]}">Ir al Invernadero ${a[5]}</button>
+   ${a[6]==='auto'?'<button class="m" data-acc="todoauto">Volver todo a automático</button>':''}
+   ${a[6]==='riego'?'<button class="m" data-ir="riegos:2">Ver riegos de hoy</button>':''}
+   ${a[0]==='a'?'<button disabled>Silenciar<small>las alarmas no se silencian</small></button>':a[0]==='v'?'<button data-acc="silenciar">Silenciar 30 min</button>':''}
+  </div></div>`).join(''):'<p style="font-size:20px">No hay alarmas ni avisos activos.</p>'}},
+
+riegos(n){const R=n===2?[['06:00','A','Hecho'],['09:00','B',S.esc==='bomba'?(S.regado?'Recuperado: regado a mano':'NO HECHO: bomba averiada'):'Previsto'],['10:00','C',averia()?'Suspendido hasta reparar':'Previsto']]:[['06:00','A','Hecho'],['08:00','B','Hecho'],['11:00','C','Previsto']];
+ return{t:'Riegos de hoy · Invernadero '+n,h:`
+ ${R.map(r=>`<div class="caja ${r[2].startsWith('NO')?'gruesa':''}" style="display:flex;gap:20px;margin-bottom:6px;align-items:center"><b style="font-size:20px">${r[0]}</b><span>Sector ${r[1]} · 15 min</span>${r[2].startsWith('NO')?ico('a'):''}<b>${r[2]}</b></div>`).join('')}
+ <div class="caja" style="margin-top:10px"><b>Regar ahora (manual)</b>
+  <div class="fila" style="margin-top:6px">${['A','B','C'].map(s=>`<button data-regar="${n}:${s}" ${n===2&&averia()?'disabled':''}>Sector ${s}${n===2&&averia()?'<small>bomba averiada</small>':''}</button>`).join('')}</div></div>`}}
+};
+function resV(n){const a=S.eq['v'+n+'A']||{e:'Cerrada',m:'auto'},b=S.eq['v'+n+'B']||{e:'Cerrada',m:'auto'};const e=a.e===b.e?a.e:n+'A '+a.e.toLowerCase()+', '+n+'B '+b.e.toLowerCase();return e+' · '+(a.m==='manual'||b.m==='manual'?'Manual':'Automático')}
+const banda=()=>fallo()||averia();
+
+// ── pintar ──────────────────────────────────────────────
+function pintar(){
+  const [id,arg]=pila.at(-1).split(':'),r=P[id](+arg);
+  const navs=[['inicio','Inicio'],['alarmas','Alarmas ('+nAl()+')']];
+  $('cab').innerHTML=(pila.length>1?'<button data-acc="atras">‹ Atrás</button>':'')+`<h1>${r.t}</h1>`+
+    navs.map(([p,t])=>`<button data-ir="${p}" class="${id===p?'m':''} ${p==='alarmas'&&banda()?'fuerte':''}">${t}</button>`).join('')+
+    '<button data-acc="noimpl">Tendencias</button><button disabled>Programar<small>solo responsable</small></button>'+
+    `<div style="text-align:center;padding:0 8px"><b style="font-size:20px">${S.hora}</b><div class="p">Operario</div></div>`;
+  const b=$('banda');
+  if(banda()&&id!=='alarmas'){b.className='si';b.innerHTML=`${ico('a')}<div style="flex:1"><b>${fallo()?'HELADA PREVISTA · Invernadero 3':'BOMBA 2 AVERIADA · Invernadero 2'}</b><div class="p">${S.ack?'Reconocida a las '+S.ack:'SIN RECONOCER · sonando'}</div></div><button data-ir="alarmas" class="fuerte" style="min-height:46px">Ver alarma</button>`}else{b.className='';b.innerHTML=''}
+  $('cont').style.top=(60+(b.className?56:0))+'px';
+  $('cont').innerHTML=r.h;
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
+function confirmar(tit,txt,si,f){$('dlg').innerHTML=`<h2>⚠ ${tit}</h2><p>${txt}</p><div style="display:flex;justify-content:space-between"><button class="fuerte" id="cNo" style="width:220px">Cancelar</button><button id="cSi" style="width:280px">${si}</button></div>`;$('capa').className='si';
+  $('cNo').onclick=()=>{reg('confirmar','cancelar');$('capa').className=''};$('cSi').onclick=()=>{reg('confirmar','sí');$('capa').className='';f()}}
+
+function ordenar(k,acc){
+  const q=S.eq[k],fin={abrir:'Abierta 100 %',cerrar:'Cerrada',encender:'En marcha',apagar:'Apagada'}[acc];
+  const hacer=()=>{q.e={abrir:'Abriendo…',cerrar:'Cerrando…',encender:'Encendiendo…',apagar:'Apagando…'}[acc];q.m='manual';pintar();
+    setTimeout(()=>{q.e=fin;comprobar();pintar()},k[0]==='v'?3000:2000)};
+  if(fallo()&&((k[0]==='c'&&acc==='apagar')||(k[0]==='v'&&acc==='abrir')))
+    confirmar((acc==='apagar'?'¿Apagar ':'¿Abrir ')+nom(k).toLowerCase()+'?','Hay una alarma de helada en el Invernadero 3. '+(acc==='apagar'?'Si apagas la calefacción, la temperatura bajará más deprisa.':'Si abres, entrará aire frío.'),(acc==='apagar'?'Apagar':'Abrir')+' de todos modos',hacer);
+  else hacer();
+}
+function comprobar(){
+  if(fallo()&&S.eq.v3B.e==='Cerrada'&&S.eq.c3.e==='En marcha'&&!tCerr){
+    tCerr=setTimeout(()=>{S.tend='bajando 0,5 °C/h';S.t[2]=4.6;pintar();tCerr=setTimeout(()=>{S.tend='estable, ya no baja';S.t[2]=4.0;pintar()},6000)},6000)}
+}
+
+$('marco').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  reg('toque',(b.dataset.ir||b.dataset.acc||b.dataset.orden||b.dataset.auto||b.dataset.regar||'')+' «'+b.innerText.replace(/\s+/g,' ').trim()+'»'+(b.disabled?' [deshabilitado]':''));
+  if(b.disabled)return;
+  const d=b.dataset;
+  if(d.ir){const t=d.ir;if(t==='inicio')pila=['inicio'];else if(pila.at(-1)!==t)pila.push(t)}
+  else if(d.acc==='atras')pila.pop();
+  else if(d.acc==='ack'){S.ack=S.hora}
+  else if(d.acc==='silenciar')toast('Aviso silenciado 30 min. Queda registrado.');
+  else if(d.acc==='todoauto'){Object.values(S.eq).forEach(q=>q.m='auto');toast('Todo en automático.')}
+  else if(d.acc==='noimpl'){toast('Esta parte no está en el prototipo de papel.');return}
+  else if(d.orden){const[k,a]=d.orden.split(':');ordenar(k,a);return}
+  else if(d.auto){S.eq[d.auto].m='auto';toast(nom(d.auto)+' en automático: se vuelve a aplicar la regla.')}
+  else if(d.regar){const[n,s]=d.regar.split(':');confirmar('¿Regar el sector '+s+' 15 min?','El riego se hace en manual y queda en el histórico.','Regar 15 min',()=>{S.regado=true;toast('Regando el sector '+s+'.');pintar()});return}
+  pintar();
+});
+
+// ── panel del evaluador ────────────────────────────────
+const E=(id,items)=>{$(id).innerHTML=items.map(([t,f],i)=>`<button data-i="${i}">${t}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=items[b.dataset.i];reg('evaluador',it[0]);it[1]();pintarEval();pintar()}};
+function pintarEval(){
+  E('eEsc',[['E1 Ronda 07:30',()=>{nuevo('normal')}],['E2 Helada 03:32',()=>{nuevo('helada');movil('HELADA PREVISTA · Invernadero 3')}],['E3 Calor 13:00',()=>nuevo('calor')],['E6 Bomba 09:01',()=>{nuevo('bomba');movil('BOMBA 2 AVERIADA · Invernadero 2')}]]);
+  [...$('eEsc').children].forEach((b,i)=>b.className=['normal','helada','calor','bomba'][i]===S.esc?'m':'');
+  E('eSim',[['Resolver helada',()=>{S.resuelta=true}],['Bomba reparada',()=>{S.bomba='ok'}],['Aviso al móvil',()=>movil(fallo()?'HELADA PREVISTA · Invernadero 3':'Aviso de prueba')]]);
+  E('eTar',['T1','T2','T3','T4'].flatMap(t=>[['Inicio '+t,()=>{}],['Fin '+t,()=>{}],['Error '+t,()=>{}],['Ayuda '+t,()=>{}]]));
+}
+function movil(t){const m=$('movil');m.innerHTML='<small style="opacity:.7">SIMULACIÓN · móvil del encargado</small><br><b>'+t+'</b>';m.style.display='block';setTimeout(()=>m.style.display='none',6000)}
+const tog=()=>$('eval').classList.toggle('si');
+$('abrirEval').onclick=tog;
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&(e.key==='e'||e.key==='E'))tog();if(e.key==='Escape'&&pila.length>1){pila.pop();pintar()}});
+$('copiar').onclick=()=>navigator.clipboard.writeText('hora;participante;tipo;detalle\n'+log.join('\n')).then(()=>toast('Registro copiado'),()=>toast('No se pudo copiar: selecciona el texto del registro'));
+$('borrar').onclick=()=>{log=[];$('log').textContent=''};
+
+function escala(){const s=Math.min(innerWidth/1040,innerHeight/640,1.6);$('marco').style.transform=`scale(${s})`}
+addEventListener('resize',escala);escala();
+nuevo('normal');pintarEval();pintar();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+build*/
+*.user
+*.pro.user*
+.qmlls.ini
+registro_sesion_*.csv
