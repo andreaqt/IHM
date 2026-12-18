@@ -11,8 +11,8 @@ Rectangle {
     property bool alerta: false
     property bool habilitado: true
     signal pulsado()
-    Layout.fillHeight: true
-    Layout.topMargin: 4; Layout.bottomMargin: 4
+    Layout.preferredHeight: Estilo.alturaBotonCabecera     // v2: 68 px en el panel (RNF-01)
+    Layout.alignment: Qt.AlignVCenter
     Layout.preferredWidth: Math.max(Estilo.panel ? 92 : 100, t.implicitWidth + 22)
     radius: Estilo.radio
     opacity: habilitado ? 1 : 0.5

@@ -61,6 +61,7 @@ Drawer {
                 B { texto: "Corte de agua"; onPulsado: Datos.inyectar("agua") }
                 B { texto: "Sin comunicación"; onPulsado: Datos.inyectar("comunicacion") }
                 B { texto: "Sin acuse: escalar"; onPulsado: Datos.escalar() }
+                B { texto: "Forzar «sigue en manual»"; onPulsado: Datos.comprobarManual(true); Layout.columnSpan: 2 }
                 B { texto: "Próxima orden no responde"; marcado: Datos.equipoNoResponde; onPulsado: Datos.equipoNoResponde = !Datos.equipoNoResponde; Layout.columnSpan: 2 }
             }
 

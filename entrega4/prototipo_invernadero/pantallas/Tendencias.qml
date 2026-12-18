@@ -78,7 +78,7 @@ Item {
                 model: [["Interior", Estilo.serieInterior, "solido", true],
                         ["Exterior", Estilo.serieExterior, "guiones", grafica.exterior && grafica.variable !== "suelo"],
                         [grafica.comparar === "inv" ? "Invernadero " + grafica.otroInv : "Día anterior", Estilo.serieComparada, "puntos", grafica.comparar !== ""],
-                        ["▼ Actuación (pulsa para ver el detalle)", Estilo.texto, "", grafica.dias === 1 && grafica.dia === 1 && grafica.n === 3 && grafica.variable === "temp"]]
+                        ["▼ Actuación · ▼ n = varias en menos de 10 min (pulsa para ver el detalle)", Estilo.texto, "", grafica.dias === 1 && grafica.dia === 1 && grafica.n === 3 && grafica.variable === "temp"]]
                 delegate: Row {
                     visible: modelData[3]
                     spacing: 6

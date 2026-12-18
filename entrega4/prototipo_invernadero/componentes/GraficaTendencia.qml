@@ -70,6 +70,14 @@ Canvas {
         for (var e of Datos.eventos) if (e.fecha === "30 nov" && e.inv === 3) r.push(e)
         return r
     }
+    // v2: evento resumen de un grupo de marcas cercanas (se abre en el detalle)
+    function agrupar(gr) {
+        var lineas = gr.map(function (x) { return x.hora + " · " + x.descripcion + (x.usuario && x.usuario !== "—" ? " (" + x.usuario + ")" : "") })
+        return { fecha: gr[0].fecha, hora: gr[0].hora + "–" + gr[gr.length - 1].hora, tipo: gr.length + " eventos en menos de 10 min",
+                 inv: gr[0].inv, equipo: gr.map(function (x) { return x.equipo }).filter(function (v, i, a) { return a.indexOf(v) === i }).join(", "),
+                 descripcion: gr.length + " eventos entre las " + gr[0].hora + " y las " + gr[gr.length - 1].hora,
+                 origen: gr[0].origen, usuario: gr[0].usuario, anterior: "—", causa: lineas.join("\n"), resultado: "Ver cada línea" }
+    }
     function horas(hhmm) { var p = hhmm.split(":"); return parseInt(p[0]) + parseInt(p[1]) / 60 }
 
     onPaint: {
@@ -143,15 +151,30 @@ Canvas {
         if (s3.length) linea(s3, Estilo.serieComparada, [2, 5], 2.5)
         if (s2.length) linea(s2, Estilo.serieExterior, [10, 6], 2.5)
         linea(s1, Estilo.serieInterior, [], 3)
-        // marcas de eventos (triángulos) pulsables
+        // marcas de eventos pulsables
+        // v2 (cambio 4 / H2): las actuaciones separadas menos de 10 min se agrupan en
+        // un solo marcador «▼ n» y cada marcador tiene un área táctil de 44 × 44 px
         var m = []
-        for (var e of evs) {
-            var hx2 = horas(e.hora)
-            if (hx2 > 6.6) hx2 = hx2   // apagado automático 06:30
+        var ord = evs.slice().sort(function (p, q) { return horas(p.hora) - horas(q.hora) })
+        var grupos = []
+        for (var e of ord) {
+            var ult = grupos.length ? grupos[grupos.length - 1] : null
+            if (ult && (horas(e.hora) - horas(ult[ult.length - 1].hora)) * 60 < 10) ult.push(e)
+            else grupos.push([e])
+        }
+        for (var gr of grupos) {
+            var hx2 = horas(gr[0].hora)
             var yy = Y(valor(3, 1, hx2, false))
-            ctx.fillStyle = e.origen === "Automático" ? Estilo.textoSec : Estilo.texto
-            ctx.beginPath(); ctx.moveTo(X(hx2), yy - 18); ctx.lineTo(X(hx2) - 9, yy - 32); ctx.lineTo(X(hx2) + 9, yy - 32); ctx.closePath(); ctx.fill()
-            m.push({ x: X(hx2), y: yy - 25, ev: e })
+            var auto = gr.every(function (x) { return x.origen === "Automático" })
+            ctx.fillStyle = auto ? Estilo.textoSec : Estilo.texto
+            var tam = gr.length > 1 ? 13 : 9
+            ctx.beginPath(); ctx.moveTo(X(hx2), yy - 16); ctx.lineTo(X(hx2) - tam, yy - 16 - 2 * tam); ctx.lineTo(X(hx2) + tam, yy - 16 - 2 * tam); ctx.closePath(); ctx.fill()
+            if (gr.length > 1) {
+                ctx.fillStyle = Estilo.boceto ? "#FFFFFF" : Estilo.superficie; ctx.textAlign = "center"; ctx.textBaseline = "middle"
+                ctx.font = "bold " + (Estilo.panel ? 14 : 13) + "px sans-serif"
+                ctx.fillText(gr.length, X(hx2), yy - 16 - 1.4 * tam)
+            }
+            m.push({ x: X(hx2), y: yy - 16 - tam, ev: gr.length === 1 ? gr[0] : agrupar(gr) })
         }
         marcas = m
         ctx.strokeStyle = Estilo.borde; ctx.lineWidth = 1; ctx.strokeRect(izq, arr, W, H)
@@ -160,8 +183,12 @@ Canvas {
     MouseArea {
         anchors.fill: parent
         onClicked: function (raton) {
-            var mejor = null, dist = 30
-            for (var m of g.marcas) { var dd = Math.hypot(m.x - raton.x, m.y - raton.y); if (dd < dist) { dist = dd; mejor = m } }
+            // v2: área táctil de 44 × 44 px centrada en cada marcador (RNF-01)
+            var mejor = null, dist = 1e9
+            for (var m of g.marcas) {
+                if (Math.abs(m.x - raton.x) > 22 || Math.abs(m.y - raton.y) > 22) continue
+                var dd = Math.hypot(m.x - raton.x, m.y - raton.y); if (dd < dist) { dist = dd; mejor = m }
+            }
             if (mejor) g.eventoPulsado(mejor.ev)
         }
     }

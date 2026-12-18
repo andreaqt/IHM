@@ -15,7 +15,11 @@ QtObject {
     readonly property bool esResponsable: rol === "responsable"
     property string escenario: "normal"
     property bool sinComunicacion: false
-    property bool equipoNoResponde: false       // mago de Oz: el siguiente equipo no responde (RF-36)
+    property bool equipoNoResponde: false
+    // v2 (problema 4, RF-34/RF-37): tiempo en manual tras el que se avisa de que un
+    // equipo sigue en manual. En el prototipo, 30 s reales representan «un rato»
+    // (en la aplicación final será configurable, p. ej. 30 min)
+    property int avisoManualMs: 30000       // mago de Oz: el siguiente equipo no responde (RF-36)
 
     // ── Reloj simulado ───────────────────────────────────────────────────
     property int minutosBase: 7 * 60 + 30
@@ -162,7 +166,7 @@ QtObject {
         } else if (tipo === "manual") {
             a.nivel = "info"
             a.titulo = "EQUIPOS EN MANUAL"; a.donde = "Invernadero " + n
-            a.texto = "Hay equipos que siguen en manual: " + equiposEnManual(n).join(", ") + "."
+            a.texto = fraseManual(n) + "."
             a.queHacer = "Devuélvelos a automático si ya no hace falta el control manual."
             a.accion = "auto"
         } else if (tipo === "noresponde") {
@@ -296,6 +300,42 @@ QtObject {
         var r = []
         for (var e of inv[n - 1].equipos) if (e.modo === "manual") r.push(e.nombre)
         return r
+    }
+    // v2: «Ventanas 1A y 1B siguen en manual», «Calefacción 3 sigue en manual»…
+    function fraseManual(n) {
+        var l = []
+        for (var e of inv[n - 1].equipos) if (e.modo === "manual") l.push(e)
+        if (!l.length) return ""
+        var nombres, todasVentanas = l.every(function (x) { return x.tipo === "ventana" })
+        if (todasVentanas && l.length > 1) nombres = l.map(function (x) { return x.nombre.replace("Ventana ", "") })
+        else nombres = l.map(function (x) { return x.nombre })
+        var lista = nombres.length > 1 ? nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1] : nombres[0]
+        return (todasVentanas && l.length > 1 ? "Ventanas " : "") + lista + (l.length > 1 ? " siguen" : " sigue") + " en manual"
+    }
+    function avisoManualActivo(n) {
+        for (var a of alarmas) if (a.tipo === "manual" && a.inv === n && a.estado !== "resuelta") return a
+        return null
+    }
+    // v2 (problema 4): si un equipo lleva un rato en manual y no hay una alarma
+    // crítica en ese invernadero (que justificaría el manual), se avisa con un
+    // botón para volver a automático (RF-34, RF-37)
+    function comprobarManual(forzar) {
+        var ahora = Date.now()
+        for (var n = 1; n <= inv.length; n++) {
+            if (avisoManualActivo(n)) continue
+            var critica = false
+            for (var a of alarmasDe(n)) if (a.nivel === "critica") critica = true
+            if (critica) continue
+            var largo = false
+            for (var e of inv[n - 1].equipos)
+                if (e.modo === "manual" && e.estado.indexOf("…") < 0 && (forzar || (e.desdeMs && ahora - e.desdeMs >= avisoManualMs))) largo = true
+            if (!largo) continue
+            var al = nuevaAlarma("manual", n, "")
+            al.inicio = hora
+            alarmas.push(al); alarmasChanged()
+            aviso(fraseManual(n) + ". Pulsa «Volver a automático» si ya no hace falta.", "info")
+            registrar("aviso_manual", fraseManual(n))
+        }
     }
     function equipo(n, id) {
         for (var e of inv[n - 1].equipos) if (e.id === id) return e
@@ -445,6 +485,7 @@ QtObject {
         e.estado = textoTransitorio(e, accion)
         e.modo = "manual"
         e.desde = hora
+        e.desdeMs = Date.now()      // v2: para el aviso de «sigue en manual»
         pendientes.push({ n: n, id: id, fin: Date.now() + (e.tipo === "ventana" || e.tipo === "malla" ? 3000 : 2000),
                           final: textoFinal(e, accion), falla: equipoNoResponde, aviso: Date.now() + 6000 })
         equipoNoResponde = false
@@ -458,7 +499,7 @@ QtObject {
         var e = equipo(n, id)
         if (!e || e.modo === "auto") return
         pilaDeshacer.push({ tipo: "equipo", n: n, id: id, prev: JSON.parse(JSON.stringify(e)) }); pilaDeshacerChanged()
-        e.modo = "auto"; e.desde = ""
+        e.modo = "auto"; e.desde = ""; e.desdeMs = 0
         eventos.unshift({ fecha: fecha, hora: hora, tipo: "Actuación", inv: n, equipo: e.nombre, descripcion: e.nombre + ": volver a automático",
                           origen: "Manual", usuario: usuario, causa: "Orden desde " + rolPlataforma(), anterior: e.estado + " · Manual", resultado: "Ejecutado" })
         aviso(e.nombre + " en automático. " + e.regla + ".", "info")
@@ -566,6 +607,7 @@ QtObject {
         interval: 500; running: true; repeat: true
         onTriggered: {
             d.minutoActual = d.minutosBase + Math.floor((Date.now() - d.inicioMs) / 60000)
+            d.comprobarManual(false)
             if (!d.pendientes.length) return
             var ahora = Date.now(), quedan = [], cambio = false
             for (var p of d.pendientes) {

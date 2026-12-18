@@ -61,7 +61,12 @@ QtObject {
     readonly property int separacion:   panel ? 12 : 12   // nunca menos: botones separados (RNF-02)
     readonly property int margen:       panel ? 12 : 20
     readonly property int radio:        6
-    readonly property int alturaCabecera: panel ? 64 : 56
+    // v2 (tras la evaluación, problema 1 / H1): la cabecera sube de 64 a 80 px para
+    // que sus botones midan 68 px (antes 56 px ≈ 8 mm) y se separen 12 px (antes 6–8 px)
+    readonly property int alturaCabecera: panel ? 80 : 56
+    readonly property int alturaBotonCabecera: panel ? 68 : 44
+    readonly property int separacionCabecera: 12
+
 
     // ── Tipografía ───────────────────────────────────────────────────────
     readonly property string fuente: "Segoe UI, Noto Sans, DejaVu Sans, sans-serif"

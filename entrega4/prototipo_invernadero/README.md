@@ -49,3 +49,18 @@ El código QML lo ha generado Claude (Anthropic) a partir de los contenedores, r
 (entregas 1–3). El grupo lo ha revisado y lo ha organizado en componentes.
 Debe declararse en la entrega, como piden las normas. No usa imágenes ni código de terceros:
 los iconos se dibujan con `Canvas`.
+
+## Versión 2 (tras la evaluación con usuarios)
+
+Cambios hechos a partir de los problemas del apartado 4.6 del documento de la entrega 4:
+
+| Problema | Cambio | Ficheros |
+|---|---|---|
+| 1. Botones de la cabecera pequeños con guantes (H1) | Los botones de la cabecera pasan de 56 px a 68 px de alto y la separación, de 6–8 px a 12 px (cabecera de 80 px) | `estilo/Estilo.qml`, `componentes/BotonCabecera.qml`, `main.qml` |
+| 2. Duda en «Cerrando…» (H5) | El estado se muestra como «Orden enviada · Cerrando…», con barra de progreso, y los botones del equipo quedan deshabilitados con el motivo «En curso» | `pantallas/ControlManual.qml` |
+| 3. Contador «Alarmas (n)» ambiguo (H4) | El contador se separa: ▲ n (alarmas críticas) y ◆ n (avisos), en la cabecera, la barra lateral y el inicio | `main.qml`, `pantallas/Principal.qml` |
+| 4. Ventanas olvidadas en manual al acabar T3 | Al cabo de un rato en manual (30 s en el prototipo) aparece el aviso «Ventanas 1A y 1B siguen en manual» con el botón «Volver todo a automático», en la pantalla y en Alarmas. El botón «Volver a automático» es más grande, lleva icono y dice qué regla vuelve | `pantallas/ControlManual.qml`, `datos/Datos.qml`, `componentes/MagoDeOz.qml` |
+| 5. Aviso externo poco visible (H6) | «Aviso externo» pasa a 17 px en negrita, con un icono de móvil dibujado con Canvas | `pantallas/Alarmas.qml` |
+| H2. Marcas juntas en Tendencias | Área táctil de 44 × 44 px por marca; las actuaciones separadas menos de 10 min se agrupan en un marcador «▼ n» que abre un detalle con todas | `componentes/GraficaTendencia.qml`, `pantallas/Tendencias.qml` |
+
+En el panel del evaluador (F2) hay un botón nuevo, «Forzar "sigue en manual"», para no tener que esperar al aviso durante la prueba.

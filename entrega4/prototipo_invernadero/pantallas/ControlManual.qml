@@ -39,6 +39,34 @@ Item {
         anchors.margins: Estilo.margen
         spacing: Estilo.separacion
 
+        // v2 (problema 4): aviso dentro de la propia pantalla cuando los equipos
+        // llevan un rato en manual, con el botón para volver (RF-34, RF-37)
+        Rectangle {
+            Layout.fillWidth: true
+            readonly property var al: { Datos.alarmas; return Datos.avisoManualActivo(raiz.n) }
+            visible: al !== null && Datos.equiposEnManual(raiz.n).length > 0
+            Layout.preferredHeight: visible ? Estilo.alturaBoton + 16 : 0
+            radius: Estilo.radio
+            color: Estilo.infoFondo
+            border.color: Estilo.info; border.width: 2
+            RowLayout {
+                anchors.fill: parent; anchors.margins: 8
+                spacing: Estilo.separacion
+                IconoEstado { nivel: "info" }
+                Text {
+                    Layout.fillWidth: true
+                    text: { Datos.inv; return Datos.fraseManual(raiz.n) + ". La regla automática no se aplica." }
+                    font.pixelSize: Estilo.fuenteBase; font.bold: true; font.family: Estilo.fuente; color: Estilo.infoTexto
+                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+                Boton {
+                    texto: "↺  Volver todo a automático"
+                    tipo: "primario"
+                    onPulsado: Datos.todosAuto(raiz.n)
+                }
+            }
+        }
+
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -58,7 +86,7 @@ Item {
                     radius: Estilo.radio
                     color: fallo ? Estilo.criticaFondo : (e.modo === "manual" ? Estilo.infoFondo : Estilo.superficie)
                     border.color: fallo ? Estilo.critica : (e.modo === "manual" ? Estilo.info : Estilo.borde)
-                    border.width: fallo || e.modo === "manual" ? 2 : 1
+                    border.width: fallo ? 2 : (e.modo === "manual" ? 3 : 1)
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 12
@@ -76,19 +104,42 @@ Item {
                         }
                         // Estado: orden enviada frente a estado confirmado (Tema 6, Norman: feedback)
                         Text {
-                            text: tarjeta.e.estado
-                            font.pixelSize: Estilo.fuenteValor; font.bold: true; font.family: Estilo.fuente
+                            // v2 (problema 2 / H5): se dice explícitamente que la orden ya ha salido
+                            text: tarjeta.transitorio ? "Orden enviada · " + tarjeta.e.estado : tarjeta.e.estado
+                            font.pixelSize: tarjeta.transitorio ? Estilo.fuenteGrande + 2 : Estilo.fuenteValor
+                            font.bold: true; font.family: Estilo.fuente
                             font.italic: tarjeta.transitorio
                             color: tarjeta.fallo ? Estilo.criticaTexto : Estilo.texto
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: tarjeta.transitorio ? "Orden enviada. Esperando a que el equipo confirme…"
+                            text: tarjeta.transitorio ? "El equipo se está moviendo. Esperando a que confirme su posición…"
                                 : tarjeta.e.estado === "Sin respuesta" ? "El equipo no ha respondido. Compruébalo en el invernadero."
                                 : tarjeta.e.modo === "manual" ? "En manual desde las " + tarjeta.e.desde + ". La regla automática no se aplica."
                                 : "Regla: " + tarjeta.e.regla
                             font.pixelSize: Estilo.fuentePequena; font.family: Estilo.fuente; color: Estilo.textoSec
                             wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                        }
+                        // v2: barra de progreso mientras la orden está en curso (no se toca nada)
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 10
+                            visible: tarjeta.transitorio
+                            radius: 5
+                            color: Estilo.superficie2
+                            border.color: Estilo.borde
+                            Rectangle {
+                                id: barra
+                                property real avance: 0
+                                height: parent.height; radius: 5
+                                color: Estilo.boceto ? "#000000" : Estilo.info
+                                width: parent.width * avance
+                                NumberAnimation on avance {
+                                    running: tarjeta.transitorio
+                                    from: 0; to: 1
+                                    duration: tarjeta.e.tipo === "ventana" || tarjeta.e.tipo === "malla" ? 3000 : 2000
+                                }
+                            }
                         }
                         Item { Layout.fillHeight: true }
                         RowLayout {
@@ -101,7 +152,7 @@ Item {
                                     texto: modelData[1]
                                     habilitado: !tarjeta.transitorio && !(tarjeta.e.estado === "Averiada" && modelData[0] === "encender")
                                                 && raiz.textoFinalIgual(tarjeta.e, modelData[0]) === false
-                                    motivo: tarjeta.e.estado === "Averiada" ? "Equipo averiado" : (tarjeta.transitorio ? "Esperando…" : "Ya está así")
+                                    motivo: tarjeta.e.estado === "Averiada" ? "Equipo averiado" : (tarjeta.transitorio ? "En curso" : "Ya está así")
                                     onPulsado: raiz.accionar(tarjeta.e, modelData[0], modelData[1].replace("▲ ", "").replace("▼ ", ""))
                                 }
                             }
@@ -109,9 +160,13 @@ Item {
                         Boton {
                             Layout.fillWidth: true
                             visible: tarjeta.e.modo === "manual"
-                            texto: "Volver a automático"
+                            // v2 (problema 4): más destacado: grande, con icono y la regla que vuelve
+                            texto: "↺  Volver a automático"
+                            detalle: "Vuelve la regla: " + tarjeta.e.regla
                             tipo: "primario"
+                            grande: true
                             habilitado: !tarjeta.transitorio
+                            motivo: "En curso"
                             onPulsado: Datos.volverAuto(raiz.n, tarjeta.e.id)
                         }
                     }

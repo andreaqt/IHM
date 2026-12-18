@@ -19,11 +19,20 @@ ApplicationWindow {
     minimumWidth: 1024
     minimumHeight: 600
     visible: true
-    title: "Invernaderos · prototipo navegable (entrega 4)"
+    title: "Invernaderos · prototipo navegable (entrega 4 · v2 tras la evaluación)"
     color: Estilo.fondo
     font.family: Estilo.fuente
 
     property string pantallaActual: "Principal"
+
+    // v2 (problema 3 / H4): el contador ya no mezcla alarmas y avisos.
+    // ▲ = alarmas críticas (rojo), ◆ = avisos (ámbar). Forma + número + color.
+    function contadorAlarmas() {
+        var c = Datos.cuenta("critica"), a = Datos.cuenta("aviso"), r = []
+        if (c) r.push("▲ " + c)
+        if (a) r.push("◆ " + a)
+        return r.length ? "  " + r.join("  ") : ""
+    }
     readonly property bool esPanel: Estilo.panel
 
     Component.onCompleted: {
@@ -82,7 +91,7 @@ ApplicationWindow {
                     model: navModelo
                     delegate: Boton {
                         Layout.fillWidth: true
-                        texto: modelData.texto + (modelData.p === "Alarmas" && Datos.activas().length ? "  (" + Datos.activas().length + ")" : "")
+                        texto: modelData.texto + (modelData.p === "Alarmas" ? app.contadorAlarmas() : "")
                         tipo: modelData.p === "Alarmas" && Datos.cuenta("critica") ? "critico" : "normal"
                         marcado: app.pantallaActual === modelData.p && tipo !== "critico"
                         habilitado: !modelData.resp || Datos.esResponsable
@@ -110,7 +119,7 @@ ApplicationWindow {
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 6; anchors.rightMargin: 6
-                    spacing: 6
+                    spacing: Estilo.separacionCabecera     // v2: 12 px (problema 1)
                     BotonCabecera {
                         visible: pila.depth > 1
                         texto: "‹ Atrás"
@@ -127,7 +136,7 @@ ApplicationWindow {
                     Repeater {
                         model: app.esPanel ? navModelo : []
                         delegate: BotonCabecera {
-                            texto: modelData.corto + (modelData.p === "Alarmas" && Datos.activas().length ? " (" + Datos.activas().length + ")" : "")
+                            texto: modelData.corto + (modelData.p === "Alarmas" ? app.contadorAlarmas() : "")
                             alerta: modelData.p === "Alarmas" && Datos.cuenta("critica") > 0
                             activo: app.pantallaActual === modelData.p
                             habilitado: !modelData.resp || Datos.esResponsable
@@ -137,8 +146,7 @@ ApplicationWindow {
                     // Reloj y rol: abre «Identificarse»
                     Rectangle {
                         Layout.preferredWidth: app.esPanel ? 108 : 190
-                        Layout.fillHeight: true
-                        Layout.topMargin: 4; Layout.bottomMargin: 4
+                        Layout.preferredHeight: Estilo.alturaBotonCabecera
                         color: zonaRol.pressed ? Estilo.botonPulsado : "transparent"
                         radius: Estilo.radio
                         border.color: Estilo.textoCabecera; border.width: app.esPanel ? 1 : 0

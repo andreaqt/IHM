@@ -124,7 +124,7 @@ Item {
             spacing: Estilo.separacion
             Boton {
                 Layout.fillWidth: true
-                texto: "Alarmas y avisos (" + Datos.activas().length + ")"
+                texto: "Alarmas y avisos  ·  ▲ " + Datos.cuenta("critica") + (Datos.cuenta("critica") === 1 ? " alarma" : " alarmas") + "  ·  ◆ " + Datos.cuenta("aviso") + (Datos.cuenta("aviso") === 1 ? " aviso" : " avisos")
                 tipo: Datos.cuenta("critica") ? "critico" : "normal"
                 onPulsado: Nav.ir("Alarmas", {})
             }

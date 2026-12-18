@@ -79,12 +79,26 @@ Item {
                         font.pixelSize: Estilo.fuenteBase; font.bold: true; font.family: Estilo.fuente; color: Estilo.texto
                         wrapMode: Text.WordWrap
                     }
-                    Text {
+                    // v2 (problema 5 / H6): 17 px (antes 14–15 px) e icono de móvil dibujado con Canvas
+                    RowLayout {
                         Layout.fillWidth: true
                         visible: tarj.a.avisoExterno !== ""
-                        text: "Aviso externo: " + tarj.a.avisoExterno + "."
-                        font.pixelSize: Estilo.fuentePequena; font.family: Estilo.fuente; color: Estilo.textoSec
-                        wrapMode: Text.WordWrap
+                        spacing: 8
+                        Canvas {
+                            Layout.preferredWidth: 18; Layout.preferredHeight: 26
+                            onPaint: {
+                                var c = getContext("2d"); c.reset()
+                                c.strokeStyle = Estilo.texto; c.lineWidth = 2
+                                c.beginPath(); c.roundedRect(2, 1, 14, 24, 3, 3); c.stroke()
+                                c.beginPath(); c.moveTo(6, 20); c.lineTo(12, 20); c.stroke()
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Aviso externo: " + tarj.a.avisoExterno + "."
+                            font.pixelSize: Estilo.panel ? 17 : 16; font.bold: true; font.family: Estilo.fuente; color: Estilo.texto
+                            wrapMode: Text.WordWrap
+                        }
                     }
                     Text {
                         Layout.fillWidth: true
